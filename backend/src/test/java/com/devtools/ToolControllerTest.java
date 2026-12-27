@@ -92,6 +92,14 @@ class ToolControllerTest {
     }
 
     @Test
+    void unknownPathsReturn404NotServerError() throws Exception {
+        mvc.perform(get("/favicon.ico")).andExpect(status().isNotFound());
+        mvc.perform(get("/api/does-not-exist"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.error").value("Not found"));
+    }
+
+    @Test
     void databaseFailureReturns503ForHistory() throws Exception {
         when(history.latest()).thenThrow(new DataAccessResourceFailureException("db down"));
         mvc.perform(get("/api/history"))

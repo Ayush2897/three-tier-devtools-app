@@ -1,0 +1,38 @@
+services:
+  db:
+    image: postgres:16-alpine        # the postgres image you used
+    environment:
+      POSTGRES_DB: Devtools-pg
+      POSTGRES_USER: devtools
+      POSTGRES_PASSWORD: devtools
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U devtools -d Devtools-pg"]
+      interval: 5s
+      retries: 10
+
+  backend:
+    build: ./backend             # folder that contains the backend Dockerfile
+    environment:
+      DB_HOST: db                   # the service name of the database
+      DB_USER: devtools
+      DB_PASSWORD: devtools
+      DB_NAME: Devtools-pg
+    depends_on:
+      db:
+        condition: service_healthy   # wait until postgres is ready
+    ports:
+      - "5000:5000"                    # PC port : container port
+
+  frontend:
+    build: ./frontend                # folder with the frontend Dockerfile
+    environment:
+      BACKEND_URL: http://backend:5000               # http://<backend service name>:<port>
+    ports:
+      - "3000:3000"                    # PC port : container port
+    depends_on:
+      - backend
+
+volumes:
+  pgdata:
