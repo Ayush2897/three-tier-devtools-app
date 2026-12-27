@@ -23,7 +23,12 @@ cd backend; mvn spring-boot:run            # or: mvn package; java -jar target/d
 cd frontend; npm install; npm run dev      # http://localhost:3000
 ```
 
-Backend tests (no database needed): `cd backend; mvn test`
+## Tests (no database needed)
+
+| Tier | Command | Covers |
+|------|---------|--------|
+| Backend | `cd backend; mvn test` | Tool logic (JSON, Base64, subnet, hash, JWT, ...), REST endpoints with MockMvc, history service, error handling (400/503) |
+| Frontend | `cd frontend; npm test` | API helper, `/api` proxy route, page/tab behaviour, subnet/history/misc components (Vitest + React Testing Library) |
 
 ## What you need to know to containerise it
 

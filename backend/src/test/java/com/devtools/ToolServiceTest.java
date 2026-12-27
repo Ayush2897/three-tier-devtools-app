@@ -83,6 +83,31 @@ class ToolServiceTest {
         assertThrows(ToolException.class, () -> tools.decodeJwt("only.two"));
     }
 
+    @Test
+    void rejectsBadInputsAndClampsLimits() {
+        assertThrows(ToolException.class, () -> tools.hash("abc", "crc32"));
+        assertThrows(ToolException.class, () -> tools.url("%zz", "decode"));
+        assertThrows(ToolException.class, () -> tools.timestamp("not a date"));
+        assertThrows(ToolException.class, () -> tools.decodeJwt("a.b.c"));
+        assertEquals(50, tools.uuids(1000).split("\n").length);
+        assertEquals(1, tools.uuids(-5).split("\n").length);
+        assertEquals("e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", tools.hash("", "sha256"));
+    }
+
+    @Test
+    void jwtWithoutExpiryHasNoExpiredFlag() {
+        String token = b64("{\"alg\":\"none\"}") + "." + b64("{\"sub\":\"x\"}") + ".";
+        JwtResult jwt = tools.decodeJwt(token);
+        assertNull(jwt.expired());
+        assertNull(jwt.expiresAt());
+    }
+
+    @Test
+    void timestampAcceptsMillisecondsAndDateOnly() {
+        assertEquals(1_700_000_000L, tools.timestamp("1700000000000").unixSeconds());
+        assertEquals("2024-01-01T00:00:00.000Z", tools.timestamp("2024-01-01").iso());
+    }
+
     private static String b64(String s) {
         return Base64.getUrlEncoder().withoutPadding().encodeToString(s.getBytes(StandardCharsets.UTF_8));
     }

@@ -18,6 +18,8 @@
 
   <properties>
     <java.version>21</java.version>
+    <!-- Spring Boot 3.3's ByteBuddy is too old for Mockito on JDK 24/25 -->
+    <byte-buddy.version>1.17.8</byte-buddy.version>
   </properties>
 
   <dependencies>
